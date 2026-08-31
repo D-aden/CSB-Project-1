@@ -1,0 +1,15 @@
+{% extends "polls/base.html" %}
+{% block title %}Log in &middot; PollHub{% endblock %}
+{% block content %}
+  <div class="card" style="max-width:420px">
+    <h1>Log in</h1>
+    <p class="muted">Sign in to manage your notes and preferences.</p>
+    <form action="{% url 'polls:login' %}" method="post">
+      <label>Username</label>
+      <input type="text" name="username" autocomplete="username">
+      <label>Password</label>
+      <input type="password" name="password" autocomplete="current-password">
+      <div style="margin-top:14px"><button class="btn" type="submit">Log in</button></div>
+    </form>
+  </div>
+{% endblock %}

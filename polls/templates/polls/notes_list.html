@@ -1,0 +1,18 @@
+{% extends "polls/base.html" %}
+{% block title %}My notes &middot; PollHub{% endblock %}
+{% block content %}
+  <div class="card">
+    <h1>My notes</h1>
+    {% if account_id %}
+      <ul class="polls">
+      {% for n in notes %}
+        <li><a class="poll" href="{% url 'polls:note_detail' n.id %}">{{ n.title }}</a></li>
+      {% empty %}
+        <li class="muted">You have no notes yet.</li>
+      {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Please <a href="{% url 'polls:login_page' %}">log in</a> to view your notes.</p>
+    {% endif %}
+  </div>
+{% endblock %}

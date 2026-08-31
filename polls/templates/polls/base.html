@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PollHub{% endblock %}</title>
+  <style>
+    :root { --bg:#f7f7fb; --card:#fff; --ink:#1f2430; --muted:#6b7280; --line:#e5e7eb; --accent:#3b5bdb; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+           background:var(--bg); color:var(--ink); }
+    header { background:var(--card); border-bottom:1px solid var(--line); }
+    .bar { max-width:900px; margin:0 auto; display:flex; align-items:center; gap:20px;
+           padding:14px 20px; }
+    .brand { font-weight:700; font-size:20px; color:var(--accent); text-decoration:none; }
+    nav a { color:var(--ink); text-decoration:none; margin-right:16px; font-size:14px; }
+    nav a:hover { color:var(--accent); }
+    .search { margin-left:auto; display:flex; gap:6px; }
+    .search input { padding:6px 10px; border:1px solid var(--line); border-radius:6px; }
+    .btn { padding:6px 12px; border:1px solid var(--accent); background:var(--accent);
+           color:#fff; border-radius:6px; cursor:pointer; font-size:14px; text-decoration:none; }
+    .btn.secondary { background:#fff; color:var(--accent); }
+    main { max-width:900px; margin:24px auto; padding:0 20px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px;
+            padding:20px; margin-bottom:18px; }
+    h1 { font-size:24px; margin:0 0 4px; }
+    h2 { font-size:17px; margin:0 0 12px; }
+    ul.polls { list-style:none; padding:0; margin:0; }
+    ul.polls li { padding:10px 0; border-bottom:1px solid var(--line); }
+    ul.polls li:last-child { border-bottom:0; }
+    a.poll { color:var(--ink); text-decoration:none; font-weight:600; }
+    a.poll:hover { color:var(--accent); }
+    label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+    input[type=text], input[type=password], input[type=url], textarea {
+      width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; }
+    .muted { color:var(--muted); font-size:13px; }
+    footer { max-width:900px; margin:20px auto; padding:0 20px 40px; color:var(--muted); font-size:12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="{% url 'polls:index' %}">PollHub</a>
+      <nav>
+        <a href="{% url 'polls:index' %}">Home</a>
+        <a href="{% url 'polls:notes_index' %}">My notes</a>
+        <a href="{% url 'polls:settings_page' %}">Settings</a>
+        <a href="{% url 'polls:login_page' %}">Log in</a>
+      </nav>
+      <form class="search" action="{% url 'polls:search' %}" method="get">
+        <input type="text" name="q" placeholder="Search polls">
+        <button class="btn" type="submit">Search</button>
+      </form>
+    </div>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>PollHub &middot; Community polls</footer>
+</body>
+</html>

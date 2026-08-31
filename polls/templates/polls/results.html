@@ -1,0 +1,13 @@
+{% extends "polls/base.html" %}
+{% block title %}Results &middot; PollHub{% endblock %}
+{% block content %}
+  <div class="card">
+    <h1>{{ question.question_text }}</h1>
+    <ul class="polls">
+    {% for choice in question.choice_set.all %}
+      <li>{{ choice.choice_text }} &mdash; {{ choice.votes }} vote{{ choice.votes|pluralize }}</li>
+    {% endfor %}
+    </ul>
+    <div style="margin-top:12px"><a class="btn secondary" href="{% url 'polls:detail' question.id %}">Vote again</a></div>
+  </div>
+{% endblock %}
