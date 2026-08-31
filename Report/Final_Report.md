@@ -37,7 +37,7 @@ This application demonstrates five vulnerabilities, each in a different OWASP To
 
 **OWASP category:** A03:2021 Injection
 
-**Exact source link pinpointing flaw 1:** [https://github.com/D-aden/CSB-Project-1/blob/main/polls/views.py#L28-39](https://github.com/D-aden/CSB-Project-1/blob/main/polls/views.py#L28-39)`
+**Exact source link pinpointing flaw 1:** `https://github.com/D-aden/CSB-Project-1/blob/main/polls/views.py#L28-39`
 **Fix:** `.../polls/views.py#L41-L50`
 
 **Description:** The `search()` view reads the `q` parameter and builds a SQL string by direct concatenation. The user value becomes part of the query text, so it can change the query structure. To reproduce, start the server and send this request:
@@ -57,7 +57,7 @@ The response lists every username and password in the `polls_account` table. The
 
 **OWASP category:** A02:2021 Cryptographic Failures
 
-**Exact source link pinpointing flaw 2:** [https://github.com/D-aden/CSB-Project-1/blob/main/polls/models.pyy#L19-21](https://github.com/D-aden/CSB-Project-1/blob/main/polls/models.py#L19-21)`
+**Exact source link pinpointing flaw 2:** `https://github.com/D-aden/CSB-Project-1/blob/main/polls/models.py#L19-21`
 Also `.../polls/views.py#L60-L66` (register) and `.../polls/views.py#L102` (login)
 **Fix:** `.../polls/views.py#L80-L85` and `.../polls/views.py#L103`
 
