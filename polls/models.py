@@ -32,7 +32,6 @@ class Account(models.Model):
         return self.username
 
 
-
 # Notes are private and to only one Account. Demonstrates broken access control (IDOR)
 
 class Note(models.Model):

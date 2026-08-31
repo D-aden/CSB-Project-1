@@ -29,24 +29,24 @@ def search(request):
     term = request.GET.get("q", "")
 
 #     # -- VULNERABLE ----------------------------------------------------------
-#     sql = (
-#         "SELECT id, question_text FROM polls_question "
-#         "WHERE question_text LIKE '%" + term + "%'"
-#     )
-#     with connection.cursor() as cursor:
-#         cursor.execute(sql)
-#         rows = cursor.fetchall()
+    sql = (
+        "SELECT id, question_text FROM polls_question "
+        "WHERE question_text LIKE '%" + term + "%'"
+    )
+    with connection.cursor() as cursor:
+        cursor.execute(sql)
+        rows = cursor.fetchall()
     # ------------------------------------------------------------------------
 
     # -- FIX -----------------------------------------------------------------
     # Use a parameterized query. Send the value separately from the
     # SQL text, so it can never change the query structure.
     #
-    sql = ("SELECT id, question_text FROM polls_question "
-           "WHERE question_text LIKE %s")
-    with connection.cursor() as cursor:
-        cursor.execute(sql, ["%" + term + "%"])
-        rows = cursor.fetchall()
+    # sql = ("SELECT id, question_text FROM polls_question "
+    #        "WHERE question_text LIKE %s")
+    # with connection.cursor() as cursor:
+    #     cursor.execute(sql, ["%" + term + "%"])
+    #     rows = cursor.fetchall()
     # ------------------------------------------------------------------------
 
     lines = ["{}: {}".format(r[0], r[1]) for r in rows]
@@ -66,22 +66,22 @@ def register(request):
         return HttpResponse("username and password required", status=400)
 
     # -- VULNERABLE ----------------------------------------------------------
-    # acct = Account.objects.create(
-    #     username=username,
-    #     password=password,                      # clear text!
-    #     api_key="key-" + username,
-    # )
+    acct = Account.objects.create(
+        username=username,
+        password=password,         # plaintext
+        api_key="key-" + username,
+    )
     # ------------------------------------------------------------------------
 
     # -- FIX -----------------------------------------------------------------
     # No text password persisited but stored a salted hash produced by Django's   
     # password hashers (PBKDF2 by default)
     #
-    acct = Account.objects.create(
-        username=username,
-        password=make_password(password),     # salted PBKDF2 hash
-        api_key="key-" + username,
-    )
+    # acct = Account.objects.create(
+    #     username=username,
+    #     password=make_password(password),     # salted PBKDF2 hash
+    #     api_key="key-" + username,
+    # )
     # ------------------------------------------------------------------------
 
     return JsonResponse({"created": acct.username, "id": acct.id})
@@ -99,12 +99,12 @@ def login(request):
         return HttpResponse("invalid credentials", status=401)
 
     # -- VULNERABLE ----------------------------------------------------------
-    # ok = (acct.password == password)
+    ok = (acct.password == password)
     # ------------------------------------------------------------------------
 
     # -- FIX -----------------------------------------------------------------
     # Compare against the stored hash with a constant-time verifier.
-    ok = check_password(password, acct.password)
+    # ok = check_password(password, acct.password)
     # ------------------------------------------------------------------------
 
     if not ok:
@@ -130,14 +130,14 @@ def note_detail(request, note_id):
         return HttpResponse("not logged in", status=401)
 
     # -- VULNERABLE ----------------------------------------------------------
-    # note = get_object_or_404(Note, id=note_id)
+    note = get_object_or_404(Note, id=note_id)
     # ------------------------------------------------------------------------
 
     # -- FIX -----------------------------------------------------------------
     # The server enforces ownership; the object id from the
     # URL can no longer be used to reach another user's data.
     #
-    note = get_object_or_404(Note, id=note_id, owner_id=account_id)
+    # note = get_object_or_404(Note, id=note_id, owner_id=account_id)
     # ------------------------------------------------------------------------
 
     return JsonResponse({
@@ -162,20 +162,20 @@ def load_prefs(request):
         return HttpResponse("bad base64", status=400)
 
     # -- VULNERABLE ----------------------------------------------------------
-    # prefs = pickle.loads(raw)
+    prefs = pickle.loads(raw)
     # ------------------------------------------------------------------------
 
     # -- FIX -----------------------------------------------------------------
     # Use a safe, data-only format such as JSON, which cannot 
     # instantiate arbitrary objects or run code.
     
-    import json
-    try:
-        prefs = json.loads(raw.decode("utf-8"))
-    except Exception:
-        return HttpResponse("bad json", status=400)
-    if not isinstance(prefs, dict):
-        return HttpResponse("prefs must be an object", status=400)
+    # import json
+    # try:
+    #     prefs = json.loads(raw.decode("utf-8"))
+    # except Exception:
+    #     return HttpResponse("bad json", status=400)
+    # if not isinstance(prefs, dict):
+    #     return HttpResponse("prefs must be an object", status=400)
     # ------------------------------------------------------------------------
 
     return JsonResponse({"loaded_prefs": str(prefs)})
@@ -189,31 +189,31 @@ def fetch_url(request):
         return HttpResponse("pass ?url=", status=400)
 
     # -- VULNERABLE ----------------------------------------------------------
-    # try:
-    #     with urllib.request.urlopen(url, timeout=5) as resp:
-    #         content = resp.read(2000)
-    # except Exception as exc:
-    #     return HttpResponse("fetch error: {}".format(exc), status=502)
+    try:
+        with urllib.request.urlopen(url, timeout=5) as resp:
+            content = resp.read(2000)
+    except Exception as exc:
+        return HttpResponse("fetch error: {}".format(exc), status=502)
     # ------------------------------------------------------------------------
 
     # -- FIX -----------------------------------------------------------------
     #
-    import ipaddress, socket
-    parsed = urlparse(url)
-    if parsed.scheme not in ("http", "https"):
-        return HttpResponse("scheme not allowed", status=400)
-    host = parsed.hostname or ""
-    try:
-        infos = socket.getaddrinfo(host, None)
-    except Exception:
-        return HttpResponse("cannot resolve host", status=400)
-    for info in infos:
-        ip = ipaddress.ip_address(info[4][0])
-        if (ip.is_private or ip.is_loopback or ip.is_link_local
-                or ip.is_reserved or ip.is_multicast):
-            return HttpResponse("destination not allowed", status=400)
-    with urllib.request.urlopen(url, timeout=5) as resp:
-        content = resp.read(2000)
+    # import ipaddress, socket
+    # parsed = urlparse(url)
+    # if parsed.scheme not in ("http", "https"):
+    #     return HttpResponse("scheme not allowed", status=400)
+    # host = parsed.hostname or ""
+    # try:
+    #     infos = socket.getaddrinfo(host, None)
+    # except Exception:
+    #     return HttpResponse("cannot resolve host", status=400)
+    # for info in infos:
+    #     ip = ipaddress.ip_address(info[4][0])
+    #     if (ip.is_private or ip.is_loopback or ip.is_link_local
+    #             or ip.is_reserved or ip.is_multicast):
+    #         return HttpResponse("destination not allowed", status=400)
+    # with urllib.request.urlopen(url, timeout=5) as resp:
+    #     content = resp.read(2000)
     # ------------------------------------------------------------------------
 
     return HttpResponse(content, content_type="text/plain")
